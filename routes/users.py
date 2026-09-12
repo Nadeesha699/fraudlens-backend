@@ -17,14 +17,15 @@ def get_staff():
             """
             SELECT
                 id,
+                employee_id,
                 name,
                 email,
+                phone,
                 role,
-                is_verified,
-                is_active,
+                status,
                 created_at
             FROM users
-            WHERE role = 'staff'
+            WHERE role = 'STAFF'
             ORDER BY created_at DESC
             """
         )
@@ -37,9 +38,47 @@ def get_staff():
         cursor.close()
         connection.close()
 
+@users_bp.route("/staff/<int:user_id>", methods=["GET"])
+def get_staff_by_id(user_id):
 
-@users_bp.route("/staff/<int:user_id>/verify", methods=["PUT"])
+    connection = get_db_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+
+        cursor.execute(
+            """
+            SELECT
+                id,
+                employee_id,
+                name,
+                email,
+                phone,
+                role,
+                status,
+                created_at
+            FROM users
+            WHERE id = %s
+            AND role = 'STAFF'
+            ORDER BY created_at DESC
+            """,
+            (user_id,)
+        )
+
+        staff = cursor.fetchone()
+
+        return jsonify(staff), 200
+
+    finally:
+        cursor.close()
+        connection.close()
+
+
+@users_bp.route("/staff/update/status/<int:user_id>", methods=["PUT"])
 def verify_staff(user_id):
+
+    data = request.get_json()
+    status = data.get("status")
 
     connection = get_db_connection()
     cursor = connection.cursor()
@@ -49,11 +88,11 @@ def verify_staff(user_id):
         cursor.execute(
             """
             UPDATE users
-            SET is_verified = TRUE
+            SET status = %s
             WHERE id = %s
-            AND role = 'staff'
+            AND role = 'STAFF'
             """,
-            (user_id,)
+            (status, user_id,)
         )
 
         connection.commit()
@@ -64,7 +103,7 @@ def verify_staff(user_id):
             }), 404
 
         return jsonify({
-            "message": "Staff verified successfully"
+            "message": "Staff status updated successfully"
         })
 
     finally:
@@ -84,7 +123,7 @@ def delete_staff(user_id):
             """
             DELETE FROM users
             WHERE id = %s
-            AND role = 'staff'
+            AND role = 'STAFF'
             """,
             (user_id,)
         )
