@@ -3,7 +3,7 @@ from flask_cors import CORS
 
 from routes.auth import auth_bp
 from routes.users import users_bp
-from routes.customers import customers_bp
+from routes.uploads import uploads_bp
 from routes.suspicious_customers import suspicious_bp
 from routes.transactions import transactions_bp
 
@@ -24,8 +24,8 @@ app.register_blueprint(
 )
 
 app.register_blueprint(
-    customers_bp,
-    url_prefix="/api/customers"
+    uploads_bp,
+    url_prefix="/api/uploads"
 )
 
 

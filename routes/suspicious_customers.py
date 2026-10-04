@@ -11,35 +11,30 @@ def get_suspicious_customers():
     cursor = None
 
     try:
+
         connection = get_db_connection()
         cursor = connection.cursor(dictionary=True)
 
         query = """
             SELECT
                 sc.id,
-                sc.customer_id,
                 sc.transaction_id,
                 sc.customer_number,
+                sc.customer_name,
+                sc.nic,
                 sc.suspicious_reason,
                 sc.deposit_amount,
                 sc.risk_level,
-                sc.status,
-                sc.updated_at,
-
-                c.name,
-                c.nic,
-                c.email,
-                c.phone
+                sc.detected_at,
+                sc.updated_at
 
             FROM suspicious_customers sc
-
-            LEFT JOIN customers c
-                ON sc.customer_id = c.id
 
             ORDER BY sc.updated_at DESC
         """
 
         cursor.execute(query)
+
         customers = cursor.fetchall()
 
         return jsonify({
@@ -49,11 +44,14 @@ def get_suspicious_customers():
 
     except Exception as e:
 
-        print("Error loading suspicious customers:", e)
+        print(
+            "Error loading suspicious customers:",
+            e
+        )
 
         return jsonify({
             "success": False,
-            "error": "Failed to load suspicious customers"
+            "error": str(e)
         }), 500
 
     finally:
