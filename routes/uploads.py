@@ -21,6 +21,7 @@ def upload_excel():
             }), 400
 
         file = request.files["file"]
+        user_id = request.form.get("id")
 
         if file.filename == "":
             return jsonify({
@@ -272,13 +273,16 @@ def upload_excel():
                     customer_name,
                     nic,
                     transaction_type,
-                    amount
+                    amount,
+                    user_id
+
                 )
-                VALUES (
+                VALUES ( 
                     %s,
                     %s,
                     %s,
                     'DEPOSIT',
+                    %s,
                     %s
                 )
                 """,
@@ -286,7 +290,8 @@ def upload_excel():
                     customer_number,
                     customer_name,
                     nic,
-                    deposit_amount
+                    deposit_amount,
+                    user_id
                 )
             )
 
